@@ -25,3 +25,4 @@ C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\Skolprojekt.pdb
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\Skolprojekt.genruntimeconfig.cache
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\ref\Skolprojekt.dll
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\Skolprojekt.sourcelink.json

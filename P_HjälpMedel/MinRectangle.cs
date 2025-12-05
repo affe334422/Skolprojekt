@@ -12,8 +12,8 @@ namespace Skolprojekt.P_HjälpMedel
         private Vector2 Centrum;
         public MinRectangle(int x, int y, int width,int height)
         {
-            rectangle=new Rectangle(x,y,width,height);
-            Centrum=new Vector2(x+width/2,y+height/2);
+            rectangle=new Rectangle(x-width/2,y-width/2,width,height);
+            Centrum=new Vector2(x,y);
         }
         public Rectangle rec{get=>rectangle;}
         public Vector2 centrum{

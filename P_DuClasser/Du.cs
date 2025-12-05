@@ -13,8 +13,10 @@ namespace Skolprojekt.P_DuClasser
         protected KeyboardState kstate;
         protected Vector2 Vel = new Vector2(0,0);
         protected bool Space;
-        protected float Friction = 0.8f;
+        protected float Friction = 0.9f;
         protected int[] Max = {-200,200};
+        protected List<Bas_Bullet> Mag = new List<Bas_Bullet>();
+        public List<Bas_Bullet> mag{get=>Mag;set=>Mag=value;}
         public Du(int x,int y, int width, int height) : base(x, y, width, height)
         {
             
@@ -105,7 +107,10 @@ namespace Skolprojekt.P_DuClasser
             */
             centrum += Vel;
         }
-    
+        public virtual void Shoot(Vector2 Target)
+        {
+            Mag.Add(new Bas_Bullet(centrum,Target,10));// ändra 1 till något som du kan öka
+        }
         
     }
 }

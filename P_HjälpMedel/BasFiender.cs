@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Xna.Framework;
+
+namespace Skolprojekt.P_HjälpMedel
+{
+    public class BasFiender : MinRectangle
+    {
+        protected Vector2 Vel = new Vector2(0,0);
+        protected float[] Max = { -5, 5 };
+        protected float Friction = 0.9f;
+        protected float Speed = 1;
+        
+        public BasFiender(int x, int y, int width, int height) : base(x, y, width, height)
+        {
+            
+        }
+        public virtual void Update(Vector2 Target)
+        {
+            Move(Target);
+        }
+        protected virtual void Move(Vector2 Target)
+        {
+            float[] XY = {0,0};
+            XY[0] = Target.X - centrum.X;
+            XY[1] = Target.Y - centrum.Y;
+            double V = Math.Atan2(XY[1], XY[0]);
+            Vel.X = Vel.X * Friction;
+            Vel.Y = Vel.Y * Friction;
+            Vel += new Vector2((float)Math.Cos(V) * Speed,(float)Math.Sin(V) * Speed);
+            
+            if (Vel.Y > Max[1])
+            {
+                Vel.Y = Max[1];
+            }
+            else if (Vel.Y < Max[0])
+            {
+                Vel.Y = Max[0];
+            }
+            if (Vel.X > Max[1])
+            {
+                Vel.X = Max[1];
+            }
+            else if (Vel.X < Max[0])
+            {
+                Vel.X = Max[0];
+            }
+            
+            centrum += Vel;
+        }
+        
+    }
+}
