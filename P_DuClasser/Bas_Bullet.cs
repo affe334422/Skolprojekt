@@ -10,19 +10,41 @@ namespace Skolprojekt.P_DuClasser
     public class Bas_Bullet : MinRectangle
     {
         protected Vector2 Riktning;
-        protected float BulSpeed;
-        public Bas_Bullet(Vector2 Start,Vector2 Target,float Speed) : base((int)Start.X,(int)Start.Y,10,10)
+        public float Rotation;
+        public bool Dead = false;
+        protected int Pirce;
+        public Bas_Bullet(int pirce,Vector2 Start,Vector2 riktning) : base((int)Start.X,(int)Start.Y,10,10)
         {
-            BulSpeed=Speed;
-            float[] XY = {0,0};
-            XY[0] = Target.X - Start.X;
-            XY[1] = Target.Y - Start.Y;
-            double V = Math.Atan2(XY[1], XY[0]);
-            Riktning = new Vector2((float)Math.Cos(V)*BulSpeed, (float)Math.Sin(V)*BulSpeed);
+            Pirce=pirce;
+            Riktning=riktning;
+            Rotation=(float)Math.Atan2(riktning.Y,riktning.X);
         }
-        public virtual void Update()
+        public virtual void Update(List<BasFiender> Fiender)
         {
+            foreach(BasFiender F in Fiender)
+            {
+                if (F.rec.Intersects(rec)&&!F.Dead)
+                {
+                    F.Dead = true;
+                    Pirce--;
+                    if(Pirce<=0){
+                        Dead=true;
+                    }
+                    break;
+                }
+            }
             centrum+=Riktning;
         }
+        public void BulletIsOut(Vector2 Origo)
+        {
+            if (centrum.X < -2200+Origo.X || centrum.X > 2200+Origo.X)
+            {
+                Dead=true;
+            }else if (centrum.Y < -1800+Origo.Y || centrum.Y > 1800+Origo.Y)
+            {
+                Dead=true;
+            }
+        }
+    
     }
 }

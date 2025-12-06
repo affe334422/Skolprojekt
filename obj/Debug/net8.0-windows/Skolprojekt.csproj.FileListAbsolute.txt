@@ -26,3 +26,15 @@ C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\Skolprojekt.genruntimeconfig.cache
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\ref\Skolprojekt.dll
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\obj\Debug\net8.0-windows\Skolprojekt.sourcelink.json
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Battlecruiser - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Bomber - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Dreadnought - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Fighter - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Frigate - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Scout - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Support ship - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Kla'ed - Torpedo Ship - Base.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Battlecruiser.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Fighter.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\11.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Scout.xnb

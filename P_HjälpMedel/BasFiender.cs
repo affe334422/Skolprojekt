@@ -8,14 +8,21 @@ namespace Skolprojekt.P_HjälpMedel
 {
     public class BasFiender : MinRectangle
     {
-        protected Vector2 Vel = new Vector2(0,0);
+        public Vector2 Vel = new Vector2(0,0);
+        public int Tex;
+        public float Scale;
         protected float[] Max = { -5, 5 };
         protected float Friction = 0.9f;
         protected float Speed = 1;
+        public bool Dead=false;
+        protected float V;
+        public float rotation{get=>V;}
+
         
-        public BasFiender(int x, int y, int width, int height) : base(x, y, width, height)
+        public BasFiender(float scale, int tex,int x, int y, int width, int height) : base(x, y, width, height)
         {
-            
+            Scale=scale;
+            Tex=tex;
         }
         public virtual void Update(Vector2 Target)
         {
@@ -26,10 +33,11 @@ namespace Skolprojekt.P_HjälpMedel
             float[] XY = {0,0};
             XY[0] = Target.X - centrum.X;
             XY[1] = Target.Y - centrum.Y;
-            double V = Math.Atan2(XY[1], XY[0]);
+            V = (float)Math.Atan2(XY[1], XY[0]);
             Vel.X = Vel.X * Friction;
             Vel.Y = Vel.Y * Friction;
             Vel += new Vector2((float)Math.Cos(V) * Speed,(float)Math.Sin(V) * Speed);
+            V+=MathHelper.ToRadians(90);
             
             if (Vel.Y > Max[1])
             {
