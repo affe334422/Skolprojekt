@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
+using Skolprojekt.P_DuClasser;
 
 namespace Skolprojekt.P_HjälpMedel
 {
@@ -17,7 +18,6 @@ namespace Skolprojekt.P_HjälpMedel
         public bool Dead=false;
         protected float V;
         public float rotation{get=>V;}
-
         
         public BasFiender(float scale, int tex,int x, int y, int width, int height) : base(x, y, width, height)
         {
@@ -37,7 +37,7 @@ namespace Skolprojekt.P_HjälpMedel
             Vel.X = Vel.X * Friction;
             Vel.Y = Vel.Y * Friction;
             Vel += new Vector2((float)Math.Cos(V) * Speed,(float)Math.Sin(V) * Speed);
-            V+=MathHelper.ToRadians(90);
+            V=MathHelper.ToRadians(90)+(float)Math.Atan2(Vel.Y, Vel.X);
             
             if (Vel.Y > Max[1])
             {

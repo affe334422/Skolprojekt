@@ -38,3 +38,6 @@ C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Fighter.xnb
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\11.xnb
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Scout.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Bomber.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\14.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Star.xnb

@@ -15,6 +15,7 @@ namespace Skolprojekt.P_DuClasser
         public Texture2D Ship;
         public float Rotation = 0;
         protected Vector2 Vel = new Vector2(0,0);
+        public int HP = 10; // ändra kanske.
         protected bool Space;
         protected float Friction = 0.9f;
         public float Exp = 0;
@@ -24,7 +25,7 @@ namespace Skolprojekt.P_DuClasser
         public int[] Upgrades = {0,10,12,1,500,100};// {antal skot,hastighet på skot,vinkel på nya skot}
         protected List<Bas_Bullet> Mag = new List<Bas_Bullet>();
         public List<Bas_Bullet> mag{get=>Mag;set=>Mag=value;}
-        public Du(Texture2D Ship,int x,int y, int width, int height) : base(x, y, width, height)
+        public Du(Texture2D Ship, int width, int height) : base(0, 0, width, height)
         {
             this.Ship = Ship;
         }
@@ -138,7 +139,7 @@ namespace Skolprojekt.P_DuClasser
                 Vector2 Riktning = new Vector2((float)Math.Cos(angle),(float)Math.Sin(angle));
 
                 // Lägg till kula
-                Mag.Add(new Bas_Bullet(Upgrades[3],centrum, Riktning * Upgrades[1]));
+                Mag.Add(new Bas_Bullet(0,Upgrades[3],centrum, Riktning * Upgrades[1]));
             }
         }   
     }

@@ -5,6 +5,7 @@
   <Config />
   <SourceFiles>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/11.png</File>
+    <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/14.png</File>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Font1.spritefont</File>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Kla'ed - Battlecruiser - Base.png</File>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Kla'ed - Bomber - Base.png</File>
@@ -14,16 +15,19 @@
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Kla'ed - Scout - Base.png</File>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Kla'ed - Support ship - Base.png</File>
     <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Kla'ed - Torpedo Ship - Base.png</File>
+    <File>c:/Users/alle07002/OneDrive - Växjö kommun/Skrivbordet/program/Skolprojekt/Content/Star.png</File>
   </SourceFiles>
   <DestFiles>
     <File xsi:nil="true" />
     <File xsi:nil="true" />
-    <File>Battlecruiser.png</File>
     <File xsi:nil="true" />
+    <File>Battlecruiser.png</File>
+    <File>Bomber.png</File>
     <File xsi:nil="true" />
     <File>Fighter.png</File>
     <File xsi:nil="true" />
     <File>Scout.png</File>
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />
   </DestFiles>

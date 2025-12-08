@@ -13,13 +13,17 @@ namespace Skolprojekt.P_DuClasser
         public float Rotation;
         public bool Dead = false;
         protected int Pirce;
-        public Bas_Bullet(int pirce,Vector2 Start,Vector2 riktning) : base((int)Start.X,(int)Start.Y,10,10)
+        public int Sprite;
+        private List<BasFiender> Fiender = new List<BasFiender>();
+        public List<BasFiender> fiender{set=>Fiender=value;}
+        public Bas_Bullet(int Sprite, int pirce,Vector2 Start,Vector2 riktning) : base((int)Start.X,(int)Start.Y,10,10)
         {
             Pirce=pirce;
+            this.Sprite = Sprite;
             Riktning=riktning;
             Rotation=(float)Math.Atan2(riktning.Y,riktning.X);
         }
-        public virtual void Update(List<BasFiender> Fiender)
+        public virtual void Update()
         {
             foreach(BasFiender F in Fiender)
             {

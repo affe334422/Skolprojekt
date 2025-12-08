@@ -11,7 +11,7 @@ namespace Skolprojekt.P_HjälpMedel
         {
             Max[0] = -14;
             Max[1] = 14;
-            Friction = 0.997f; // fin slipa det sen.
+            Friction = 0.998f; // fin slipa det sen.
         }
     }
 }

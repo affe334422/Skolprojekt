@@ -26,7 +26,7 @@ namespace Skolprojekt.P_HjälpMedel
             if (Magnet||hyp<Drag)
             {
                 double V = Math.Atan2(y, x);
-                vel+= new Vector2((float)(Math.Cos(V)*4),(float)(Math.Sin(V)*4));
+                vel+= new Vector2((float)(Math.Cos(V)*8),(float)(Math.Sin(V)*8));
                 Friction=0.5f;
             }else{
                 Friction=0.95f;

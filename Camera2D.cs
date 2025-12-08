@@ -17,7 +17,7 @@ namespace Skolprojekt
 
         public Camera2D(GraphicsDevice graphicsDevice)
         {
-            _zoom = 0.9f;
+            _zoom = 1.0f;
             _rotation = 0.0f;
             _pos = Vector2.Zero;
             this.graphicsDevice = graphicsDevice;

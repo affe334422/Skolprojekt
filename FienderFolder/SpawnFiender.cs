@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
+using Skolprojekt.FienderFolder;
+using Skolprojekt.P_DuClasser;
 
 namespace Skolprojekt.P_HjälpMedel
 {
@@ -13,8 +15,10 @@ namespace Skolprojekt.P_HjälpMedel
         protected Vector2 Centrum = new Vector2(0,0);
         protected float Points = 0;
         protected Stopwatch Spawn = new Stopwatch();
-        protected float Cooldown = 200; //ändra beroende på level eller poäng
+        protected Random ran = new Random();
+        protected float Cooldown = 10; //ändra beroende på level eller poäng
         public List<BasFiender> fiender{get=>Fiender;}
+        public List<FiendeBullets> fiendebullets = new List<FiendeBullets>();
         public void Clear()
         {
             Fiender.Clear();
@@ -23,11 +27,38 @@ namespace Skolprojekt.P_HjälpMedel
         {
             Spawn.Start();
         }
-        public virtual void Update(Vector2 Centrum,float Points)
+        public virtual void Update(Du du)
         {
-            this.Points=Points;
-            this.Centrum=Centrum;
-            Fiender.ForEach(F=>F.Update(Centrum));
+            this.Points=du.Exp;
+            this.Centrum=du.centrum;
+            foreach(BasFiender F in Fiender)
+            {
+                F.Update(Centrum);
+                if(F is BomberFiende) // för att bombarna ska skjuta
+                {
+                    BomberFiende Bom = (BomberFiende)F;
+                    if(Bom.CoolDown.ElapsedMilliseconds>1000){
+                        Bom.CoolDown.Restart();
+                        if(ran.Next(0,4)==0){
+                            fiendebullets.Add(Bom.Shoot(Centrum));
+                        }
+                    }
+                }
+            }
+            foreach(FiendeBullets B in fiendebullets)
+            {
+                B.du=du;
+                B.Update();
+                B.BulletIsOut(Centrum);
+            }
+            for(int i = fiendebullets.Count - 1; i > -1; i--)
+            {
+                if (fiendebullets[i].Dead)
+                {
+                    fiendebullets.RemoveAt(i);
+                }
+            }
+
             FixCollisions();
             if (Spawn.ElapsedMilliseconds > Cooldown)
             {
@@ -40,13 +71,17 @@ namespace Skolprojekt.P_HjälpMedel
         {
             int[] kords = Kordinats();
             Random ran = new Random();
-            int whatF = ran.Next(0,(int)Points); 
+            int whatF = ran.Next(0,(int)Points);
             // ändra antingen så det beror på lvl eller i våger. 
             // vågerna är till exemple int[]{4,5,0} så 4 av en 5 av en annan 0 av något. 
             // eller göra en text fil där varje rad läses ut och som då säger hur många av varje ska skapas och kanske vilken lvl.
-            if (whatF <Points/3)
+            if (whatF < Points /5&&false)
             {
                 Fiender.Add(new ScoutFiende(1.5f,1,kords[0],kords[1],15,15));
+            }
+            else if (whatF <Points/2||true)
+            {
+                Fiender.Add(new BomberFiende(ran.Next(300,500),1,2,kords[0],kords[1],25,25));
             }else{
                 Fiender.Add(new BasFiender(0.5f,0,kords[0],kords[1],30,30));
             }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,8 +16,8 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
     private Texture2D texture;
-    private Texture2D[] EnemyShip = new Texture2D[2];
-    private Texture2D Bullets;
+    private Texture2D[] EnemyShip = new Texture2D[3];
+    private Texture2D[] Bullets = new Texture2D[2];
     private SpriteFont Font;
     private Camera2D camera2D;
     private KeyboardState kstate;
@@ -25,7 +26,8 @@ public class Game1 : Game
     private Stopwatch ShootCoolDownTime = new Stopwatch();
     private SpawnFiender SF = new SpawnFiender();
     private List<Experianse> Exps = new List<Experianse>();
-
+    private BakgrundStars bakgrundStars;
+    private string[] Waves = File.ReadAllLines("Waves.txt"); // finns i bin/debug/ net nånting nånting. använd den för att föra våger
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
@@ -37,16 +39,21 @@ public class Game1 : Game
     protected override void Initialize()
     {
         // TODO: Add your initialization logic here
+        Random ran = new Random();
         camera2D = new Camera2D(GraphicsDevice);
+        bakgrundStars = new BakgrundStars(ran.Next(100,400));
         base.Initialize();
         ShootCoolDownTime.Start();
     }
     protected override void LoadContent()
     {
-        Bullets = Content.Load<Texture2D>("11");
-        du = new Du(Content.Load<Texture2D>("Fighter"),500,500,30,30);
+        bakgrundStars.StarTexture=Content.Load<Texture2D>("Star");
+        Bullets[0] = Content.Load<Texture2D>("11");
+        Bullets[1] = Content.Load<Texture2D>("14");
+        du = new Du(Content.Load<Texture2D>("Fighter"),30,30);
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         Font = Content.Load<SpriteFont>("Font1");
+        EnemyShip[2] = Content.Load<Texture2D>("Bomber");
         EnemyShip[1] = Content.Load<Texture2D>("Scout");
         EnemyShip[0] = Content.Load<Texture2D>("Battlecruiser");
         texture = new Texture2D(GraphicsDevice, 1, 1);
@@ -56,11 +63,15 @@ public class Game1 : Game
     }
     protected override void Update(GameTime gameTime)
     {
+        bakgrundStars.Update(du.centrum);
+
+
         kstate = Keyboard.GetState();
         du.Update(Exps);
         Exps.ForEach(Ex=>Ex.Magnetic(du.centrum,false,du.Upgrades[5]));
-        du.mag.ForEach(B=>B.Update(SF.fiender));
-        SF.Update(du.centrum,du.Exp);
+        du.mag.ForEach(B=>B.fiender=SF.fiender);
+        du.mag.ForEach(B=>B.Update());
+        SF.Update(du);
         if (ShootCoolDown()||kstate.IsKeyDown(Keys.Space))
         {
             du.Shoot(ClosestTarget());
@@ -71,19 +82,10 @@ public class Game1 : Game
             SF.fiender.Clear();
             List<int> b = du.Baslevels.ToList();
             du.Upgrades = b.ToArray();
-            foreach(int a in du.Upgrades)
-            {
-                Console.Write(a+" ");
-            }
-            Console.WriteLine();
-            foreach(int a in du.Baslevels)
-            {
-                Console.Write(a+" ");
-            }
-            Console.WriteLine();
             Exps.Clear();
         }
         DropExp();
+        
         
 
         if (kstate.IsKeyDown(Keys.U) && KeysUp)
@@ -93,7 +95,12 @@ public class Game1 : Game
         }
         if (kstate.IsKeyDown(Keys.I) && KeysUp)
         {
-            du.Upgrades[2]-=3;
+            if (du.Upgrades[2] == 2)
+            {
+                du.Upgrades[2] = 120;
+            }else{
+                du.Upgrades[2]=2;
+            }
             KeysUp=false;
         }
         if (kstate.IsKeyDown(Keys.O) && KeysUp)
@@ -133,14 +140,27 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.Black);
         _spriteBatch.Begin(transformMatrix: camera2D.get_transformation());
-
+            bakgrundStars.GetStars.ForEach(S=>_spriteBatch.Draw(bakgrundStars.StarTexture,S.centrum,null,Color.SkyBlue,S.R,new Vector2(bakgrundStars.StarTexture.Width/2,bakgrundStars.StarTexture.Height/2),S.scale,SpriteEffects.None,0));
+            
             Exps.ForEach(Ex=>_spriteBatch.Draw(texture,Ex.rec,Color.Green));
-            du.mag.ForEach(B=>_spriteBatch.Draw(Bullets,B.centrum,null,Color.Blue,B.Rotation,new Vector2(Bullets.Width/2,Bullets.Height/2),0.2f,SpriteEffects.None,0)); 
-            _spriteBatch.Draw(du.Ship,du.centrum,null,Color.SkyBlue,du.Rotation,new Vector2(du.Ship.Width/2,du.Ship.Height/2),1.5f,SpriteEffects.None,0);
+            du.mag.ForEach(B=>_spriteBatch.Draw(Bullets[B.Sprite],B.centrum,null,Color.White,B.Rotation,new Vector2(Bullets[B.Sprite].Width/2,Bullets[B.Sprite].Height/2),0.2f,SpriteEffects.None,0)); 
+            _spriteBatch.Draw(du.Ship,du.centrum,null,Color.DeepSkyBlue,du.Rotation,new Vector2(du.Ship.Width/2,du.Ship.Height/2),1.5f,SpriteEffects.None,0);
             foreach(BasFiender F in SF.fiender){
                 //_spriteBatch.Draw(texture,F.rec,Color.Red);
                 _spriteBatch.Draw(EnemyShip[F.Tex],F.centrum,null,Color.White,F.rotation,new Vector2(EnemyShip[F.Tex].Width/2,EnemyShip[F.Tex].Height/2),F.Scale,SpriteEffects.None,0);
+                
+                /*if(F is BomberFiende) // för att uppdatera bombarnas skott. ändra dem så de regestreas på dig.
+                {
+                    BomberFiende Bom = (BomberFiende)F;
+                    foreach(Bas_Bullet B in Bom.fiendebullets){
+                        _spriteBatch.Draw(Bullets[B.Sprite],B.centrum,null,Color.White,B.Rotation,new Vector2(Bullets[B.Sprite].Width/2,Bullets[B.Sprite].Height/2),0.2f,SpriteEffects.None,0);
+                    }
+                }*/
             }
+            foreach(Bas_Bullet B in SF.fiendebullets){
+                _spriteBatch.Draw(Bullets[B.Sprite],B.centrum,null,Color.White,B.Rotation,new Vector2(Bullets[B.Sprite].Width/2,Bullets[B.Sprite].Height/2),0.2f,SpriteEffects.None,0);
+            }
+            
             
         _spriteBatch.End();
         _spriteBatch.Begin();
