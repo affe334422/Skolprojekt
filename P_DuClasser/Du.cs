@@ -19,10 +19,9 @@ namespace Skolprojekt.P_DuClasser
         protected bool Space;
         protected float Friction = 0.9f;
         public float Exp = 0;
-        protected int[] Max = {-10,10};
-        protected int[] BasLevels = {0,10,12,1,500,100};
-        public int[] Baslevels{get=>BasLevels;}
-        public int[] Upgrades = {0,10,12,1,500,100};// {antal skot,hastighet på skot,vinkel på nya skot}
+        protected int Max = 13;
+        public int[] Upgrades = {0,16,12,1,400,100,0};// 
+        // {antal skot,hastighet på skot,vinkel på nya skot, pirce, interval på skott, radius för pick ut,max hastighet}
         protected List<Bas_Bullet> Mag = new List<Bas_Bullet>();
         public List<Bas_Bullet> mag{get=>Mag;set=>Mag=value;}
         public Du(Texture2D Ship, int width, int height) : base(0, 0, width, height)
@@ -95,21 +94,12 @@ namespace Skolprojekt.P_DuClasser
                 }
             }
             
-            if (Vel.Y > Max[1])
-            {
-                Vel.Y = Max[1];
-            }
-            else if (Vel.Y < Max[0])
-            {
-                Vel.Y = Max[0];
-            }
-            if (Vel.X > Max[1])
-            {
-                Vel.X = Max[1];
-            }
-            else if (Vel.X < Max[0])
-            {
-                Vel.X = Max[0];
+
+            double V = Math.Atan2(Vel.Y,Vel.X);
+            double Hyp = Math.Pow(Math.Pow(Vel.X,2)+Math.Pow(Vel.Y,2),0.5);
+            if(Hyp > Max+Upgrades[6]){
+                Vel.X = (float)((Max+Upgrades[6]) *Math.Cos(V));
+                Vel.Y = (float)((Max+Upgrades[6]) *Math.Sin(V));
             }
 
             if (Vel.X == 0 && Vel.Y == 0){}
@@ -135,11 +125,8 @@ namespace Skolprojekt.P_DuClasser
                 // Vinkel för just denna kula
                 double angle = V + t * Spread;
 
-                // Riktning
-                Vector2 Riktning = new Vector2((float)Math.Cos(angle),(float)Math.Sin(angle));
-
                 // Lägg till kula
-                Mag.Add(new Bas_Bullet(0,Upgrades[3],centrum, Riktning * Upgrades[1]));
+                Mag.Add(new Bas_Bullet(0,Upgrades[3],centrum, angle));
             }
         }   
     }

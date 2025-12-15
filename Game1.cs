@@ -16,18 +16,23 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
     private Texture2D texture;
-    private Texture2D[] EnemyShip = new Texture2D[3];
+    private Texture2D[] EnemyShip = new Texture2D[4];
     private Texture2D[] Bullets = new Texture2D[2];
     private SpriteFont Font;
+    
     private Camera2D camera2D;
     private KeyboardState kstate;
     private bool KeysUp = true;
     private Du du;
     private Stopwatch ShootCoolDownTime = new Stopwatch();
-    private SpawnFiender SF = new SpawnFiender();
+    private string[] Waves = File.ReadAllLines("Waves.txt"); // finns i bin/debug/ net nånting nånting. använd den för att föra våger
+    private int WhichWave = 0;
+    private SpawnFiender SF;
     private List<Experianse> Exps = new List<Experianse>();
     private BakgrundStars bakgrundStars;
-    private string[] Waves = File.ReadAllLines("Waves.txt"); // finns i bin/debug/ net nånting nånting. använd den för att föra våger
+    private Menu menu = new Menu();
+    private Level lvlUp;
+    private float Points = 50;
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
@@ -42,6 +47,7 @@ public class Game1 : Game
         Random ran = new Random();
         camera2D = new Camera2D(GraphicsDevice);
         bakgrundStars = new BakgrundStars(ran.Next(100,400));
+
         base.Initialize();
         ShootCoolDownTime.Start();
     }
@@ -51,8 +57,11 @@ public class Game1 : Game
         Bullets[0] = Content.Load<Texture2D>("11");
         Bullets[1] = Content.Load<Texture2D>("14");
         du = new Du(Content.Load<Texture2D>("Fighter"),30,30);
+        lvlUp = new Level(du);
+        SF = new SpawnFiender(Waves[WhichWave],du);
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         Font = Content.Load<SpriteFont>("Font1");
+        EnemyShip[3] = Content.Load<Texture2D>("Dreadnought");
         EnemyShip[2] = Content.Load<Texture2D>("Bomber");
         EnemyShip[1] = Content.Load<Texture2D>("Scout");
         EnemyShip[0] = Content.Load<Texture2D>("Battlecruiser");
@@ -64,28 +73,53 @@ public class Game1 : Game
     protected override void Update(GameTime gameTime)
     {
         bakgrundStars.Update(du.centrum);
-
-
-        kstate = Keyboard.GetState();
-        du.Update(Exps);
-        Exps.ForEach(Ex=>Ex.Magnetic(du.centrum,false,du.Upgrades[5]));
-        du.mag.ForEach(B=>B.fiender=SF.fiender);
-        du.mag.ForEach(B=>B.Update());
-        SF.Update(du);
-        if (ShootCoolDown()||kstate.IsKeyDown(Keys.Space))
+        menu.Update();
+        if(menu.gamerun&&lvlUp.UpgradeDone){
+            kstate = Keyboard.GetState();
+            du.Update(Exps);
+            if (du.Exp > Points)
+            {
+                Points*=1.5f;
+                lvlUp=new Level(du);
+            }
+            Exps.ForEach(Ex=>Ex.Magnetic(du.centrum,false,du.Upgrades[5]));
+            du.mag.ForEach(B=>B.fiender=SF.fiender);
+            du.mag.ForEach(B=>B.Update());
+            SF.Update(du);
+            if (SF.fiender.Count == 0)
+            {
+                if(SF.BatchDone){
+                    WhichWave++;
+                    if (WhichWave == Waves.Length)
+                    {
+                        WhichWave=0;
+                    }
+                    SF = new SpawnFiender(Waves[WhichWave],du);
+                }
+                else
+                {
+                    SF.SpawnBatchEnemies(true);
+                }
+            }
+            if (ShootCoolDown()||kstate.IsKeyDown(Keys.Space))
+            {
+                du.Shoot(ClosestTarget());
+            }
+            DropExp();
+        }else if (!lvlUp.UpgradeDone && menu.gamerun)
         {
-            du.Shoot(ClosestTarget());
+            lvlUp.Update();
         }
-        if (kstate.IsKeyDown(Keys.R))
+        
+        if (kstate.IsKeyDown(Keys.R)||du.HP<0)
         {
-            du.mag.Clear();
+            du = new Du(Content.Load<Texture2D>("Fighter"),30,30);
             SF.fiender.Clear();
-            List<int> b = du.Baslevels.ToList();
-            du.Upgrades = b.ToArray();
+            WhichWave = 0;
+            menu.gamerun=false;
+            menu.GameOver=true;
             Exps.Clear();
         }
-        DropExp();
-        
         
 
         if (kstate.IsKeyDown(Keys.U) && KeysUp)
@@ -95,12 +129,7 @@ public class Game1 : Game
         }
         if (kstate.IsKeyDown(Keys.I) && KeysUp)
         {
-            if (du.Upgrades[2] == 2)
-            {
-                du.Upgrades[2] = 120;
-            }else{
-                du.Upgrades[2]=2;
-            }
+            du.Upgrades[2]-=1;
             KeysUp=false;
         }
         if (kstate.IsKeyDown(Keys.O) && KeysUp)
@@ -117,6 +146,10 @@ public class Game1 : Game
         {
             du.Upgrades[5]+=10;
             KeysUp=false;
+        }
+        if (kstate.IsKeyDown(Keys.K))
+        {
+            du.Upgrades[6]++;
         }
         
 
@@ -142,7 +175,7 @@ public class Game1 : Game
         _spriteBatch.Begin(transformMatrix: camera2D.get_transformation());
             bakgrundStars.GetStars.ForEach(S=>_spriteBatch.Draw(bakgrundStars.StarTexture,S.centrum,null,Color.SkyBlue,S.R,new Vector2(bakgrundStars.StarTexture.Width/2,bakgrundStars.StarTexture.Height/2),S.scale,SpriteEffects.None,0));
             
-            Exps.ForEach(Ex=>_spriteBatch.Draw(texture,Ex.rec,Color.Green));
+            Exps.ForEach(Ex=>_spriteBatch.Draw(texture,Ex.rec,Color.Blue));
             du.mag.ForEach(B=>_spriteBatch.Draw(Bullets[B.Sprite],B.centrum,null,Color.White,B.Rotation,new Vector2(Bullets[B.Sprite].Width/2,Bullets[B.Sprite].Height/2),0.2f,SpriteEffects.None,0)); 
             _spriteBatch.Draw(du.Ship,du.centrum,null,Color.DeepSkyBlue,du.Rotation,new Vector2(du.Ship.Width/2,du.Ship.Height/2),1.5f,SpriteEffects.None,0);
             foreach(BasFiender F in SF.fiender){
@@ -164,7 +197,33 @@ public class Game1 : Game
             
         _spriteBatch.End();
         _spriteBatch.Begin();
-            _spriteBatch.DrawString(Font,""+du.Exp,new Vector2(0,0),Color.White);
+            _spriteBatch.DrawString(Font,"Exp: "+du.Exp,new Vector2(0,0),Color.White);
+            _spriteBatch.DrawString(Font,"Wave: "+(1+WhichWave),new Vector2(0,30),Color.White);
+            foreach(MenuRectangels men in menu.menus)
+            {
+                _spriteBatch.Draw(texture,men.rec,Color.Gray);
+                _spriteBatch.DrawString(Font,men.meaning,men.pos,Color.White);
+            }
+            if (menu.ShowSettings)
+            {
+                foreach(SettingsRectangle men in menu.settings)
+                {
+                    _spriteBatch.Draw(texture,men.rec,men.color);
+                    _spriteBatch.DrawString(Font,men.meaning,men.pos,Color.White);
+                }
+            }
+            if (!lvlUp.UpgradeDone && menu.gamerun)
+            {
+                foreach(MenuRectangels men in lvlUp.LevelRecs)
+                {
+                    _spriteBatch.Draw(texture,men.rec,Color.Gray);
+                    _spriteBatch.DrawString(Font,men.meaning,men.pos,Color.White);
+                }
+            }
+            if(menu.GameOver){
+                _spriteBatch.DrawString(Font,"Gameover",new Vector2(825,400),Color.Red);
+            }
+            _spriteBatch.DrawString(Font,""+du.HP,new Vector2(900,10),Color.White);
         _spriteBatch.End();
         base.Draw(gameTime);
     }
@@ -200,24 +259,31 @@ public class Game1 : Game
     }
     private Vector2 ClosestTarget()
     {
-        List<float> Hyp = new List<float>();
-        SF.fiender.ForEach(F=>Hyp.Add((float)Math.Pow(Math.Pow(du.centrum.X-F.centrum.X,2)+Math.Pow(du.centrum.Y-F.centrum.Y,2),0.5)));
-        int ret = 0;
-        for(int i = 0; i < Hyp.Count; i++)
-        {
-            if (Hyp[ret] > Hyp[i])
+        
+        if(menu.settings[0].set){
+            List<float> Hyp = new List<float>();
+            SF.fiender.ForEach(F=>Hyp.Add((float)Math.Pow(Math.Pow(du.centrum.X-F.centrum.X,2)+Math.Pow(du.centrum.Y-F.centrum.Y,2),0.5)));
+            int ret = 0;
+            for(int i = 0; i < Hyp.Count; i++)
             {
-                ret=i;
+                if (Hyp[ret] > Hyp[i])
+                {
+                    ret=i;
+                }
             }
-        }
-        if(SF.fiender.Count>0){
-            return SF.fiender[ret].centrum;
+            if(SF.fiender.Count>0){
+                return SF.fiender[ret].centrum;
+            }
+            else
+            {
+                Random ran = new Random();
+                Vector2 v = new Vector2(ran.Next(-50,51),ran.Next(-50,51));
+                return du.centrum+v;
+            }
         }
         else
         {
-            Random ran = new Random();
-            Vector2 v = new Vector2(ran.Next(-50,51),ran.Next(-50,51));
-            return du.centrum+v;
+            return Mouse.GetState().Position.ToVector2()-new Vector2(900,500)+du.centrum;
         }
 
     }

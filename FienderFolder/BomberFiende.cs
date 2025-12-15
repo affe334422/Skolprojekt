@@ -18,8 +18,7 @@ namespace Skolprojekt.P_HjälpMedel
         {
             Radie = radie;
             Speed = 2;
-            Max[0]=-10;
-            Max[1]=10;
+            Max=10;
             CoolDown.Start();
         }
         public override void Update(Vector2 Target)
@@ -39,21 +38,11 @@ namespace Skolprojekt.P_HjälpMedel
             Vel += new Vector2((float)Math.Cos(newV) * Speed,(float)Math.Sin(newV) * Speed);
             V+=MathHelper.ToRadians(90);
             
-            if (Vel.Y > Max[1])
-            {
-                Vel.Y = Max[1];
-            }
-            else if (Vel.Y < Max[0])
-            {
-                Vel.Y = Max[0];
-            }
-            if (Vel.X > Max[1])
-            {
-                Vel.X = Max[1];
-            }
-            else if (Vel.X < Max[0])
-            {
-                Vel.X = Max[0];
+            double Vink = Math.Atan2(Vel.Y,Vel.X);
+            double Hyp = Math.Pow(Math.Pow(Vel.X,2)+Math.Pow(Vel.Y,2),0.5);
+            if(Hyp > Max){
+                Vel.X = (float)(Max *Math.Cos(Vink));
+                Vel.Y = (float)(Max *Math.Sin(Vink));
             }
             
             if (10 > Math.Pow(Math.Pow(XY[0], 2) + Math.Pow(XY[1], 2), 0.5))
@@ -75,8 +64,7 @@ namespace Skolprojekt.P_HjälpMedel
             XY[0] = Target.X - centrum.X;
             XY[1] = Target.Y - centrum.Y;
             double V = Math.Atan2(XY[1], XY[0]);
-            Vector2 Riktning = new Vector2((float)Math.Cos(V),(float)Math.Sin(V));
-            return new FiendeBullets(1,1,centrum, Riktning * 3);
+            return new FiendeBullets(1,1,centrum, V);
         }
     }
 }

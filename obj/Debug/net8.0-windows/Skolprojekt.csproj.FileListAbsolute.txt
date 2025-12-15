@@ -41,3 +41,4 @@ C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Bomber.xnb
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\14.xnb
 C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Star.xnb
+C:\Users\alle07002\OneDrive - Växjö kommun\Skrivbordet\program\Skolprojekt\bin\Debug\net8.0-windows\Content\Dreadnought.xnb

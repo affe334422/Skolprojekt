@@ -12,25 +12,53 @@ namespace Skolprojekt.P_HjälpMedel
     public class SpawnFiender
     {
         protected List<BasFiender> Fiender = new List<BasFiender>(); //ska vara fiender sen.
-        protected Vector2 Centrum = new Vector2(0,0);
+        protected Vector2 Centrum;
         protected float Points = 0;
         protected Stopwatch Spawn = new Stopwatch();
         protected Random ran = new Random();
-        protected float Cooldown = 10; //ändra beroende på level eller poäng
+        protected float Cooldown = 5000; //ta bort
         public List<BasFiender> fiender{get=>Fiender;}
+        protected float[] Wave;
+        private float batchInterval = 5000; // 5 sec per batch
+        private int batchIndex = 0;
+
+        // % of the wave that each batch spawns
+        private float[] batchDistribution = new float[] { 0.2f, 0.3f, 0.5f };
         public List<FiendeBullets> fiendebullets = new List<FiendeBullets>();
+        public bool BatchDone = false;
+        private List<BasFiender> bosslackys = new List<BasFiender>();
         public void Clear()
         {
             Fiender.Clear();
         } 
-        public SpawnFiender()
+        public SpawnFiender(string wave, Du du)
         {
+            Centrum = du.centrum;
+            Wave = wave.Split(',').Select(float.Parse).ToArray();
+            if (Wave[1] > 80)
+            {
+                batchDistribution = new float[]{0.1f,0.1f,0.1f,0.2f,0.2f,0.3f};
+            }
             Spawn.Start();
+            SpawnBatchEnemies(false);
         }
         public virtual void Update(Du du)
         {
             this.Points=du.Exp;
             this.Centrum=du.centrum;
+            SpawnBatchEnemies(false);
+            foreach(BasFiender F in Fiender)
+            {
+                if (F.rec.Intersects(du.rec))
+                {
+                    int h = du.HP;
+                    du.HP-=F.HP;
+                    F.HP-=h;
+                    if(F.HP<=0){
+                        F.Dead=true;
+                    }
+                }
+            }
             foreach(BasFiender F in Fiender)
             {
                 F.Update(Centrum);
@@ -38,9 +66,21 @@ namespace Skolprojekt.P_HjälpMedel
                 {
                     BomberFiende Bom = (BomberFiende)F;
                     if(Bom.CoolDown.ElapsedMilliseconds>1000){
-                        Bom.CoolDown.Restart();
+                        //Bom.CoolDown.Restart();
                         if(ran.Next(0,4)==0){
+                            Bom.CoolDown.Restart();
                             fiendebullets.Add(Bom.Shoot(Centrum));
+                        }
+                    }
+                }
+                if(F is Boss)
+                {
+                    Boss boss = (Boss)F;
+                    if(boss.CoolDown.ElapsedMilliseconds>1000){
+                        if(ran.Next(0,3)==0){
+                            boss.CoolDown.Restart();
+                            fiendebullets.AddRange(boss.ShootSpread());
+                            bosslackys.AddRange(boss.SpwanLackys());
                         }
                     }
                 }
@@ -58,32 +98,81 @@ namespace Skolprojekt.P_HjälpMedel
                     fiendebullets.RemoveAt(i);
                 }
             }
-
+            
             FixCollisions();
-            if (Spawn.ElapsedMilliseconds > Cooldown)
+            Fiender.AddRange(bosslackys);
+            bosslackys.Clear();
+            
+        }
+
+        public void SpawnBatchEnemies(bool skip)
+        {
+            if (batchIndex >= batchDistribution.Length){
+                BatchDone = true;
+                return; // All batches done
+            }
+
+            // Has 5 seconds passed?
+            if (Spawn.ElapsedMilliseconds >= batchInterval||skip)
             {
                 Spawn.Restart();
-                NewFiende();
-                
+
+                // Spawn next batch
+                for (int type = 0; type < Wave.Length; type++)
+                {
+                    int amountThisBatch = (int)(Wave[type] * batchDistribution[batchIndex]);
+
+                    for (int i = 0; i < amountThisBatch; i++)
+                        SpawnOneEnemy(type);
+                }
+
+                batchIndex++;
             }
         }
-        protected void NewFiende()
+
+        private void SpawnOneEnemy(int type)
         {
             int[] kords = Kordinats();
-            Random ran = new Random();
-            int whatF = ran.Next(0,(int)Points);
-            // ändra antingen så det beror på lvl eller i våger. 
-            // vågerna är till exemple int[]{4,5,0} så 4 av en 5 av en annan 0 av något. 
-            // eller göra en text fil där varje rad läses ut och som då säger hur många av varje ska skapas och kanske vilken lvl.
-            if (whatF < Points /5&&false)
+
+            switch (type)
             {
-                Fiender.Add(new ScoutFiende(1.5f,1,kords[0],kords[1],15,15));
+                case 0:
+                    Fiender.Add(new BasFiender(0.5f, 0, kords[0], kords[1], 30, 30));
+                    break;
+
+                case 1:
+                    Fiender.Add(new BomberFiende(ran.Next(300, 500), 1, 2, kords[0], kords[1], 25, 25));
+                    break;
+
+                case 2:
+                    Fiender.Add(new ScoutFiende(1.5f, 1, kords[0], kords[1], 15, 15));
+                    break;
+
+                case 3:
+                    Fiender.Add(new Boss(1,3,kords[0],kords[1],50,50));
+                    break;
             }
-            else if (whatF <Points/2||true)
-            {
-                Fiender.Add(new BomberFiende(ran.Next(300,500),1,2,kords[0],kords[1],25,25));
-            }else{
-                Fiender.Add(new BasFiender(0.5f,0,kords[0],kords[1],30,30));
+        }
+
+
+        protected void NewFiende(float[] WaveE)
+        {
+            Random ran = new Random();
+            // ändra antingen så det beror på lvl eller i våger. vågerna är till exemple int[]{4,5,0} så 4 av en 5 av en annan 0 av något. eller göra en text fil där varje rad läses ut och som då säger hur många av varje ska skapas och kanske vilken lvl. 
+            for(int i=0;i<WaveE.Length;i++){
+                for(int antal=0;antal<WaveE[i];antal++){
+                    int[] kords = Kordinats();
+                    if (i==2)
+                    {
+                        Fiender.Add(new ScoutFiende(1.5f,1,kords[0],kords[1],15,15));
+                    }
+                    else if (i==1)
+                    {
+                        Fiender.Add(new BomberFiende(ran.Next(300,500),1,2,kords[0],kords[1],25,25));
+                    }else if(i==0){
+                        Fiender.Add(new BasFiender(0.5f,0,kords[0],kords[1],30,30));
+                    }
+                }
             }
         }
         protected int[] Kordinats()

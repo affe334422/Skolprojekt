@@ -12,16 +12,17 @@ namespace Skolprojekt.P_DuClasser
         protected Vector2 Riktning;
         public float Rotation;
         public bool Dead = false;
+        public float  Max = 15;
         protected int Pirce;
         public int Sprite;
         private List<BasFiender> Fiender = new List<BasFiender>();
         public List<BasFiender> fiender{set=>Fiender=value;}
-        public Bas_Bullet(int Sprite, int pirce,Vector2 Start,Vector2 riktning) : base((int)Start.X,(int)Start.Y,10,10)
+        public Bas_Bullet(int Sprite, int pirce,Vector2 Start,double riktning) : base((int)Start.X,(int)Start.Y,10,10)
         {
             Pirce=pirce;
             this.Sprite = Sprite;
-            Riktning=riktning;
-            Rotation=(float)Math.Atan2(riktning.Y,riktning.X);
+            Riktning=new Vector2((float)Math.Cos(riktning)*Max,(float)Math.Sin(riktning)*Max);
+            Rotation=(float)riktning;
         }
         public virtual void Update()
         {
@@ -29,10 +30,14 @@ namespace Skolprojekt.P_DuClasser
             {
                 if (F.rec.Intersects(rec)&&!F.Dead)
                 {
-                    F.Dead = true;
+                    F.HP-=Pirce;
                     Pirce--;
                     if(Pirce<=0){
                         Dead=true;
+                    }
+                    if (F.HP <= 0)
+                    {
+                        F.Dead=true;
                     }
                     break;
                 }

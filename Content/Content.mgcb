@@ -78,7 +78,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Kla'ed - Dreadnought - Base.png
+/build:Kla'ed - Dreadnought - Base.png;Dreadnought.png
 
 #begin Kla'ed - Fighter - Base.png
 /importer:TextureImporter

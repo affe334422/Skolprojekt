@@ -11,7 +11,7 @@ namespace Skolprojekt.FienderFolder
     {
         private Du Du;
         public Du du{set=>Du=value;}
-        public FiendeBullets(int Sprite, int pirce,Vector2 Start,Vector2 riktning) : base(Sprite,pirce,Start,riktning)
+        public FiendeBullets(int Sprite, int pirce,Vector2 Start,double riktning) : base(Sprite,pirce,Start,riktning)
         {
             
         }
